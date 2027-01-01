@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 
 type Anime = {
   id: number;
@@ -26,7 +27,7 @@ async function searchAnime(query: string): Promise<Anime[]> {
   }
 }
 
-export default async function SearchPage({
+async function SearchContent({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
@@ -102,5 +103,23 @@ export default async function SearchPage({
         ← Kembali ke Beranda
       </Link>
     </main>
+  );
+}
+
+export default function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#101014] p-10 text-center text-white">
+          Memuat pencarian...
+        </main>
+      }
+    >
+      <SearchContent searchParams={searchParams} />
+    </Suspense>
   );
 }

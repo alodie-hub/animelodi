@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 type Anime = {
   id: string;
@@ -29,7 +30,7 @@ async function getAnime(): Promise<Anime[]> {
   }
 }
 
-export default async function CategoryPage({
+async function CategoryContent({
   params,
 }: {
   params: Promise<{ status: string }>;
@@ -134,5 +135,23 @@ export default async function CategoryPage({
         )}
       </div>
     </main>
+  );
+}
+
+export default function CategoryPage({
+  params,
+}: {
+  params: Promise<{ status: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#09090f] p-10 text-center text-white">
+          Memuat kategori...
+        </main>
+      }
+    >
+      <CategoryContent params={params} />
+    </Suspense>
   );
 }

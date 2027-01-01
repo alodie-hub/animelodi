@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 
 type Episode = {
@@ -36,7 +36,7 @@ async function getDetail(id: string): Promise<AnimeDetail | null> {
   }
 }
 
-export default async function Detail({
+async function AnimeContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -213,5 +213,22 @@ export default async function Detail({
       </footer>
 
     </main>
+  );
+}
+export default function Detail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#09090f] p-10 text-center text-white">
+          Memuat detail anime...
+        </main>
+      }
+    >
+      <AnimeContent params={params} />
+    </Suspense>
   );
 }

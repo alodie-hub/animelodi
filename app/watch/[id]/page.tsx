@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import VideoPlayer from "./VideoPlayer";
 
 type Episode = {
@@ -58,7 +59,7 @@ async function getVideo(id: string): Promise<VideoData | null> {
   }
 }
 
-export default async function WatchPage({
+async function WatchContent({
   params,
   searchParams,
 }: {
@@ -200,5 +201,25 @@ export default async function WatchPage({
         </p>
       </footer>
     </main>
+  );
+}
+
+export default function WatchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ anime?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#09090f] p-10 text-center text-white">
+          Memuat video...
+        </main>
+      }
+    >
+      <WatchContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

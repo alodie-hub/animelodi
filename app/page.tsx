@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 
 type Anime = {
   id: number;
@@ -58,11 +59,7 @@ async function getAnimeWithStatus(anime: Anime[]): Promise<Anime[]> {
   );
 }
 
-function AnimeSection({
-  items,
-}: {
-  items: Anime[];
-}) {
+function AnimeSection({ items }: { items: Anime[] }) {
   return (
     <section id="ongoing" className="mt-12 pb-16">
       <div className="mb-5 flex items-end justify-between">
@@ -131,7 +128,7 @@ function AnimeSection({
   );
 }
 
-export default async function Home() {
+async function HomeContent() {
   const anime = await getLatest();
   const animeWithStatus = await getAnimeWithStatus(anime);
 
@@ -143,7 +140,6 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-[#09090f] text-white">
-      {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#09090f]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
           <Link href="/" className="text-2xl font-black tracking-tight">
@@ -169,7 +165,6 @@ export default async function Home() {
       </header>
 
       <div className="mx-auto max-w-7xl px-4">
-        {/* HERO */}
         {featured && (
           <section className="relative mt-6 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
             <div className="absolute inset-0">
@@ -218,7 +213,6 @@ export default async function Home() {
           </section>
         )}
 
-        {/* SEARCH */}
         <section className="mt-10">
           <div className="mb-5 text-center">
             <h2 className="text-2xl font-black tracking-wide sm:text-3xl">
@@ -248,11 +242,9 @@ export default async function Home() {
           </form>
         </section>
 
-        {/* ONGOING */}
         <AnimeSection items={ongoing} />
       </div>
 
-      {/* FOOTER */}
       <footer className="border-t border-white/10 px-4 py-8 text-center">
         <h2 className="text-xl font-black">
           ANIME<span className="text-violet-500">LODI</span>
@@ -267,5 +259,19 @@ export default async function Home() {
         </p>
       </footer>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#09090f] p-10 text-center text-white">
+          Memuat ANIMELODI...
+        </main>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
