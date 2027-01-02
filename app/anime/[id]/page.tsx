@@ -1,6 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 
+type StreamingEpisode = {
+title: string;
+thumbnail: string | null;
+url: string;
+site: string;
+};
+
 type AnimeDetail = {
 id: number;
 title: {
@@ -15,6 +22,7 @@ status: string | null;
 averageScore: number | null;
 format: string | null;
 episodes: number | null;
+streamingEpisodes: StreamingEpisode[];
 genres: string[];
 description: string | null;
 studios: {
@@ -53,6 +61,12 @@ const res = await fetch("https://graphql.anilist.co", {
           averageScore
           format
           episodes
+          streamingEpisodes {
+            title
+            thumbnail
+            url
+            site
+          }
           genres
           description(asHtml: false)
           studios {
@@ -96,6 +110,7 @@ Anime tidak ditemukan.
 
 const title = anime.title.english || anime.title.romaji;
 const studio = anime.studios.nodes.map((item) => item.name).join(", ");
+const streamingEpisodes = anime.streamingEpisodes || [];
 
 return (
 <main className="min-h-screen bg-[#09090f] text-white">
@@ -154,7 +169,8 @@ ANIME<span className="text-violet-500">LODI</span>
 
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
             <span className="rounded-lg bg-yellow-500/10 px-3 py-2 text-yellow-400">
-              ★ {anime.averageScore
+              ★{" "}
+              {anime.averageScore
                 ? (anime.averageScore / 10).toFixed(1)
                 : "-"}
             </span>
@@ -202,28 +218,55 @@ ANIME<span className="text-violet-500">LODI</span>
 
     <div className="mb-5 mt-10">
       <p className="text-xs font-bold uppercase tracking-widest text-violet-400">
-        Anime Information
+        Streaming
       </p>
 
       <h2 className="mt-1 text-2xl font-black">
-        Informasi Episode
+        Daftar Episode
       </h2>
-    </div>
 
-    <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
-      <p className="text-sm text-zinc-300">
-        Anime ini memiliki{" "}
-        <span className="font-bold text-violet-400">
-          {anime.episodes ?? "jumlah episode yang belum diketahui"}
-        </span>{" "}
-        episode.
-      </p>
-
-      <p className="mt-3 text-xs leading-6 text-zinc-500">
-        Informasi streaming belum tersedia. Data ini berasal dari
-        AniList dan tidak menyediakan video pemutaran.
+      <p className="mt-2 text-xs text-zinc-500">
+        {streamingEpisodes.length} tautan tersedia dari AniList
       </p>
     </div>
+
+    {streamingEpisodes.length > 0 ? (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {streamingEpisodes.map((ep, index) => (
+          <div
+            key={`${ep.url}-${index}`}
+            className="rounded-xl border border-white/5 bg-zinc-900 p-4"
+          >
+            <p className="font-bold text-white">
+              {ep.title || `Episode ${index + 1}`}
+            </p>
+
+            <p className="mt-2 text-xs text-zinc-500">
+              Sumber: {ep.site}
+            </p>
+
+            <a
+              href={ep.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block rounded-lg bg-violet-600 px-5 py-2 text-sm font-bold text-white transition hover:bg-violet-500"
+            >
+              Tonton →
+            </a>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+        <p className="font-bold text-zinc-300">
+          Belum ada tautan streaming.
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-zinc-500">
+          AniList belum menyediakan tautan episode untuk anime ini.
+        </p>
+      </div>
+    )}
   </section>
 
   <footer className="mt-10 border-t border-white/10 p-8 text-center">
